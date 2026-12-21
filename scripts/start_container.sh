@@ -16,6 +16,21 @@ if ! docker info >/dev/null 2>&1; then
     exit 1
 fi
 
+# Optional: additional project folders to mount, e.g.
+#   ./scripts/start_container.sh ~/fpga/my_project
+# Each folder is mounted at /projects/<folder name> inside the container.
+extra_mounts=()
+for dir in "$@"; do
+    if [ ! -d "$dir" ]; then
+        error "Not a directory: $dir"
+        exit 1
+    fi
+    abs_dir=$(cd "$dir" && pwd)
+    name=$(basename "$abs_dir")
+    extra_mounts+=(--mount "type=bind,source=$abs_dir,target=/projects/$name")
+    info "Mounting $abs_dir at /projects/$name"
+done
+
 # Start XQuartz if it is not running and wait until it listens on TCP 6000
 if ! lsof -nP -iTCP:6000 -sTCP:LISTEN >/dev/null 2>&1; then
     info "Starting XQuartz..."
@@ -52,6 +67,7 @@ docker run --init --rm --network=host \
     -e DISPLAY=host.docker.internal:0 \
     --name vivado \
     --mount type=bind,source="$script_dir/../",target="/home/user" \
+    "${extra_mounts[@]}" \
     --platform linux/amd64 $IMAGE_NAME \
     sudo -H -u user bash scripts/startup.sh &
 
