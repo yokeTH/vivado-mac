@@ -10,6 +10,12 @@ function stop_container {
 }
 trap 'stop_container' INT
 
+# Abort early if Docker is not running
+if ! docker info >/dev/null 2>&1; then
+    error "Docker is not running. Start Docker Desktop and try again."
+    exit 1
+fi
+
 export DISPLAY=:0
 /opt/X11/bin/xhost + localhost
 
