@@ -107,6 +107,10 @@ Open another terminal,
     ```bash
     ./scripts/start_container.sh
     ```
+    Optionally, pass one or more project folders. Each one is mounted at `/projects/<folder name>` inside the container:
+    ```bash
+    ./scripts/start_container.sh ~/fpga/my_project ~/fpga/another_project
+    ```
 4. Vivado GUI will appear in XQuartz window
 
 ## Troubleshooting
